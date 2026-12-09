@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoucherReversal SA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#18352a}
+header{background:#123d2c;color:white;padding:22px 18px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#d4eadb}
+main{max-width:650px;margin:25px auto;padding:0 15px}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #0000000d}
+h2{margin-top:0}
+p{line-height:1.5}
+button{background:#16834f;color:white;border:0;padding:13px 17px;border-radius:8px;font-weight:bold;width:100%;margin-top:10px;font-size:15px}
+button.secondary{background:#e5eee8;color:#17452f}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd8d0;border-radius:8px;font-size:15px}
+label{font-weight:bold;font-size:14px}
+section{display:none}
+section.active{display:block}
+.notice{background:#fff4d8;padding:12px;border-radius:8px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>VoucherReversal SA</h1>
+<p>Shop support for incorrect airtime and voucher purchases.</p>
+</header>
+<main>
+<section id="home" class="active">
+<div class="card">
+<h2>Welcome, Shop Owner</h2>
+<p>Purchased the wrong airtime or voucher by mistake? Submit a request for review by the relevant provider or authorised distributor.</p>
+<button onclick="show('register')">Register Your Shop</button>
+<button class="secondary" onclick="show('login')">Shop Login</button>
+<button class="secondary" onclick="show('track')">Track a Request</button>
+</div>
+<div class="notice">The relevant provider or distributor decides whether a reversal is approved. Refunds are not guaranteed.</div>
+</section>
+<section id="register">
+<div class="card">
+<h2>Register Your Shop</h2>
+<label>Shop name</label><input id="shopName" placeholder="Your shop name">
+<label>Contact email</label><input id="shopEmail" type="email" placeholder="you@example.com">
+<label>Contact phone</label><input id="shopPhone" type="tel" placeholder="Your phone number">
+<button onclick="registerShop()">Continue</button>
+<button class="secondary" onclick="show('home')">Back</button>
+<p id="registerMessage"></p>
+</div>
+</section>
+<section id="login">
+<div class="card">
+<h2>Shop Login</h2>
+<p>Secure account login will be added when we connect the backend.</p>
+<label>Registered shop email</label><input id="loginEmail" type="email" placeholder="you@example.com">
+<button onclick="demoLogin()">Continue</button>
+<button class="secondary" onclick="show('home')">Back</button>
+<p id="loginMessage"></p>
+</div>
+</section>
+<section id="request">
+<div class="card">
+<h2>New Reversal Request</h2>
+<label>Shop name</label><input id="caseShop" placeholder="Shop name">
+<label>Provider or distributor</label>
+<select id="provider">
+<option>Vodacom</option><option>MTN</option><option>Telkom</option><option>Cell C</option><option>Other / Distributor</option>
+</select>
+<label>Voucher or airtime amount (R)</label><input id="amount" type="number" placeholder="e.g. 50">
+<label>Purchase date and time</label><input id="purchaseDate" type="datetime-local">
+<label>Transaction reference</label><input id="transactionRef" placeholder="Transaction reference">
+<label>Reason for request</label>
+<select id="reason">
+<option>Wrong network</option><option>Wrong amount</option><option>Duplicate purchase</option><option>Other purchase mistake</option>
+</select>
+<label>Extra details (optional)</label><textarea id="details" rows="3" placeholder="Explain what happened"></textarea>
+<div class="notice">Never enter voucher PINs, OTPs, banking passwords or customer ID numbers.</div>
+<button onclick="submitCase()">Submit Request</button>
+<button class="secondary" onclick="show('home')">Back</button>
+<p id="caseMessage"></p>
+</div>
+</section>
+<section id="track">
+<div class="card">
+<h2>Track Your Request</h2>
+<label>Case reference</label><input id="trackRef" placeholder="Enter your case reference">
+<button onclick="trackCase()">Find Request</button>
+<button class="secondary" onclick="show('home')">Back</button>
+<p id="trackMessage"></p>
+</div>
+</section>
+</main>
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+function getCases(){
+return JSON.parse(localStorage.getItem('vrs_cases')||'[]');
+}
+function registerShop(){
+let name=document.getElementById('shopName').value.trim();
+let email=document.getElementById('shopEmail').value.trim();
+let phone=document.getElementById('shopPhone').value.trim();
+if(!name||!email||!phone){
+document.getElementById('registerMessage').textContent='Please complete all fields.';
+return;
+}
+document.getElementById('registerMessage').textContent='Preview only: secure shop registration is not active yet.';
+}
+function demoLogin(){
+document.getElementById('loginMessage').textContent='Secure login is not connected yet. This is a website preview.';
+}
+function submitCase(){
+let shop=document.getElementById('caseShop').value.trim();
+let amount=document.getElementById('amount').value;
+let date=document.getElementById('purchaseDate').value;
+let ref=document.getElementById('transactionRef').value.trim();
+if(!shop||!amount||!date||!ref){
+document.getElementById('caseMessage').textContent='Please complete the required fields.';
+return;
+}
+let id='VRS-'+Date.now().toString().slice(-7);
+let item={
+id,shop,amount,date,ref,
+provider:document.getElementById('provider').value,
+reason:document.getElementById('reason').value,
+details:document.getElementById('details').value,
+status:'Submitted'
+};
+let cases=getCases();
+cases.push(item);
+localStorage.setItem('vrs_cases',JSON.stringify(cases));
+document.getElementById('caseMessage').textContent='Preview request saved. Reference: '+id;
+}
+function trackCase(){
+let id=document.getElementById('trackRef').value.trim();
+let item=getCases().find(c=>c.id.toLowerCase()===id.toLowerCase());
+document.getElementById('trackMessage').textContent=item?
+'Status: '+item.status+' | Provider: '+item.provider:
+'No matching request found in this browser preview.';
+}
+</script>
+</body>
+</html>
