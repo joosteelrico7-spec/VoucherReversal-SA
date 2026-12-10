@@ -103,7 +103,22 @@ document.getElementById(id).classList.add('active');
 function getCases(){
 return JSON.parse(localStorage.getItem('vrs_cases')||'[]');
 }
-
+function saveCases(cases){
+  localStorage.setItem('vrs_cases',JSON.stringify(cases));
+}
+function addCase(newCase){
+  const cases = getCases();
+  cases.push(newCase);
+  saveCases(cases);
+}
+function demoLogin(){
+  localStorage.setItem('vrs_logged_in','true');
+  showApp();
+}
+function showApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appScreen').style.display='block';
+}
 async function registerShop(){
   const name = document.getElementById('shopName').value.trim();
   const email = document.getElementById('shopEmail').value.trim();
