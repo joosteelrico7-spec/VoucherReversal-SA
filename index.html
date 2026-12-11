@@ -202,7 +202,7 @@ document.getElementById('trackMessage').textContent=item?
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db = window.supabase.createClient(...),
-console.log('Supabase client:', !!db);
+document.getElementById('registerMessage').textContent = 'Supabase loaded: ' + !!db;
 "https://pyhyvsgipibtcizoanvz.supabase.co
 "sb_publishable_AJisa7agfTJ5HSRU_HOwZw_6nEk_S0B",
 );
