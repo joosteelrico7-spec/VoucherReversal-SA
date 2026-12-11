@@ -162,27 +162,35 @@ async function registerShop(){
 async function demoLogin(){
 const email = document.getElementById('loginEmail').value.trim();
 }
-function submitCase(){
+async function submitCase(){
 let shop=document.getElementById('caseShop').value.trim();
 let amount=document.getElementById('amount').value;
 let date=document.getElementById('purchaseDate').value;
 let ref=document.getElementById('transactionRef').value.trim();
+
 if(!shop||!amount||!date||!ref){
 document.getElementById('caseMessage').textContent='Please complete the required fields.';
 return;
 }
-let id='VRS-'+Date.now().toString().slice(-7);
+
 let item={
-id,shop,amount,date,ref,
+shop:shop,
+amount:Number(amount),
+purchase_date:date,
+transaction_ref:ref,
 provider:document.getElementById('provider').value,
 reason:document.getElementById('reason').value,
-details:document.getElementById('details').value,
-status:'Submitted'
+details:document.getElementById('details').value
 };
-let cases=getCases();
-cases.push(item);
-localStorage.setItem('vrs_cases',JSON.stringify(cases));
-document.getElementById('caseMessage').textContent='Preview request saved. Reference: '+id;
+
+const {error}=await db.from('reversal_requests').insert([item]);
+
+if(error){
+document.getElementById('caseMessage').textContent='Error: '+error.message;
+return;
+}
+
+document.getElementById('caseMessage').textContent='Request submitted successfully!';
 }
 function trackCase(){
 let id=document.getElementById('trackRef').value.trim();
