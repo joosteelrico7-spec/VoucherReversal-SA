@@ -137,7 +137,8 @@ async function registerShop(){
   }
 
   message.textContent = 'Connecting to Supabase...';
-  const { error } = await db.auth.signUp({
+  try {
+    const { error } = await db.auth.signUp({
     email: email,
     password: password,
     options: {
@@ -155,8 +156,10 @@ async function registerShop(){
 
   message.textContent =
     'Registration successful! Please check your email to confirm your account.';
+} catch (err) {
+  message.textContent = 'Connection error: ' + err.message;
 }
-
+}
 
 async function demoLogin(){
 const email = document.getElementById('loginEmail').value.trim();
