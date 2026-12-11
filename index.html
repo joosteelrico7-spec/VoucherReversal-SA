@@ -136,8 +136,7 @@ async function registerShop(){
     return;
   }
 
-  message.textContent = 'Creating your shop account...';
-
+  message.textContent = 'Connecting to Supabase...';
   const { error } = await db.auth.signUp({
     email: email,
     password: password,
